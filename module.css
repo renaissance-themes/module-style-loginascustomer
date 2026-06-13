@@ -1,0 +1,99 @@
+/* Vanilla/blank: Magento_LoginAsCustomerFrontendUi module CSS.
+   The "Logged in as <customer> on <store>" admin banner. Ported from the
+   MODULE-level vendor/magento/module-login-as-customer-frontend-ui/view/
+   frontend/web/css/source/_module.less against the compiled
+   pub/static/frontend/Magento/blank styles-m.css.
+
+   Markup (templates/html/notices.phtml): .lac-notification-sticky (the
+   data-mage-init sticky shell) > .lac-notification > .top-container >
+   .lac-notification-icon / -text / -links. Blank lays the three cells out
+   with floats inside .top-container; we put the flex row on .top-container
+   (their real parent in the fixed module template) with the links cell
+   pushed right via margin-left: auto. No floats.
+
+   Resolutions: @lac-notification-background-color #373330,
+   @lac-notification-color / @lac-notification-links-color #fff.
+
+   Mobile note: blank's max-@screen__m block writes float:none and
+   padding 5px 0 on -text/-links at specificity 0,2,0, which LOSES to the
+   common 0,3,0 float/padding rules, so stock blank never actually stacks
+   the banner. That is a specificity bug, not intent; we port the LESS
+   intent (stacked, centred, 5px rhythm) and nest the mobile overrides at
+   winning specificity. */
+@layer modules {
+
+  .lac-notification-sticky {
+    position: relative;
+    z-index: 999;
+
+    .lac-notification {
+      background-color: #373330; /* @lac-notification-background-color */
+      color: #fff; /* @lac-notification-color */
+      font-size: 1.6rem; /* 16px */
+
+      /* blank: icon/text float left, links float right (inside .top-container) */
+      .top-container {
+        display: flex;
+        align-items: center;
+      }
+
+      .lac-notification-icon {
+        margin-block: 1rem; /* 10px */
+        margin-inline: 1rem 2.5rem; /* 10px 25px */
+
+        .logo-img {
+          display: block;
+        }
+      }
+
+      .lac-notification-text {
+        padding: 1.5rem 0; /* 15px */
+      }
+
+      .lac-notification-links {
+        margin-inline-start: auto; /* blank: float right */
+        padding: 1.5rem 0; /* 15px */
+
+        a {
+          color: #fff; /* @lac-notification-links-color */
+          font-size: 1.4rem; /* 14px */
+        }
+
+        .lac-notification-close-link::after {
+          background: url("../Magento_LoginAsCustomerFrontendUi/images/close.svg");
+          content: " ";
+          display: inline-block;
+          height: 12px;
+          margin-inline-start: 0.5rem; /* 5px */
+          vertical-align: middle;
+          width: 12px;
+        }
+      }
+    }
+  }
+
+  /* Mobile: drop the icon, stack the text over the links, centred, tighter
+     5px rhythm (the LESS-intended layout, see header note). */
+  @media (--screen-m-max) {
+    .lac-notification-sticky {
+      .lac-notification {
+        padding: 0.5rem 0; /* 5px */
+
+        .top-container {
+          flex-direction: column;
+        }
+
+        .lac-notification-icon {
+          display: none;
+        }
+
+        .lac-notification-text,
+        .lac-notification-links {
+          margin-inline-start: 0;
+          padding: 0.5rem 0; /* 5px */
+          text-align: center;
+        }
+      }
+    }
+  }
+}
